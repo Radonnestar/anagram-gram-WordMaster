@@ -32,6 +32,78 @@ const PLAYER_COLORS = ['#3b82f6', '#ef4444', '#10b981', '#f59e0b', '#8b5cf6'];
 const AudioContext = window.AudioContext || window.webkitAudioContext;
 const audioContext = new AudioContext();
 
+// Background music system
+let backgroundMusicOscillators = [];
+let musicGainNode = null;
+let isMusicPlaying = false;
+
+function startBackgroundMusic() {
+    if (isMusicPlaying) return;
+    isMusicPlaying = true;
+    
+    musicGainNode = audioContext.createGain();
+    musicGainNode.gain.value = 0.1; // Quiet background music
+    musicGainNode.connect(audioContext.destination);
+    
+    // Create a calm, ambient chord progression
+    const chordProgression = [
+        [261.63, 329.63, 392.00], // C major
+        [293.66, 369.99, 440.00], // D minor
+        [246.94, 311.13, 369.99], // G major
+        [220.00, 277.18, 329.63]  // A minor
+    ];
+    
+    let chordIndex = 0;
+    
+    function playChord() {
+        // Stop previous oscillators
+        backgroundMusicOscillators.forEach(osc => {
+            try { osc.stop(); } catch(e) {}
+        });
+        backgroundMusicOscillators = [];
+        
+        const chord = chordProgression[chordIndex];
+        
+        chord.forEach(freq => {
+            const osc = audioContext.createOscillator();
+            osc.type = 'sine';
+            osc.frequency.value = freq;
+            
+            const gain = audioContext.createGain();
+            gain.gain.value = 0;
+            
+            osc.connect(gain);
+            gain.connect(musicGainNode);
+            
+            // Fade in
+            gain.gain.linearRampToValueAtTime(0.03, audioContext.currentTime + 0.5);
+            // Fade out
+            gain.gain.linearRampToValueAtTime(0, audioContext.currentTime + 3.5);
+            
+            osc.start();
+            osc.stop(audioContext.currentTime + 4);
+            
+            backgroundMusicOscillators.push(osc);
+        });
+        
+        chordIndex = (chordIndex + 1) % chordProgression.length;
+        
+        if (isMusicPlaying) {
+            setTimeout(playChord, 4000);
+        }
+    }
+    
+    playChord();
+}
+
+function stopBackgroundMusic() {
+    isMusicPlaying = false;
+    backgroundMusicOscillators.forEach(osc => {
+        try { osc.stop(); } catch(e) {}
+    });
+    backgroundMusicOscillators = [];
+}
+
 const sounds = {
     click: () => playTone(400, 0.1, 'sine'),
     select: () => playTone(600, 0.1, 'sine'),
@@ -117,11 +189,66 @@ function initGame() {
     // Initialize hands
     playerHands = players.map(() => drawTiles(7));
     
+    // Start background music
+    startBackgroundMusic();
+    
     // Render everything
     renderScoreboard();
     renderBoard();
     renderPlayerHand();
     updateMessage(`${players[currentPlayerIndex].name}, select a letter and place it on the board!`);
+    
+    // Add theme toggle button
+    addThemeToggle();
+}
+
+// Add theme toggle
+function addThemeToggle() {
+    const controls = document.querySelector('.controls');
+    const toggleBtn = document.createElement('button');
+    toggleBtn.className = 'btn-secondary theme-toggle';
+    toggleBtn.innerHTML = `
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="sun-icon">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+        </svg>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="moon-icon" style="display:none;">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+        <span class="theme-text">Dark Mode</span>
+    `;
+    
+    toggleBtn.onclick = toggleTheme;
+    controls.insertBefore(toggleBtn, controls.firstChild);
+}
+
+// Toggle theme
+function toggleTheme() {
+    document.body.classList.toggle('dark-mode');
+    const isDark = document.body.classList.contains('dark-mode');
+    
+    const sunIcon = document.querySelector('.sun-icon');
+    const moonIcon = document.querySelector('.moon-icon');
+    const themeText = document.querySelector('.theme-text');
+    
+    if (isDark) {
+        sunIcon.style.display = 'none';
+        moonIcon.style.display = 'block';
+        themeText.textContent = 'Light Mode';
+    } else {
+        sunIcon.style.display = 'block';
+        moonIcon.style.display = 'none';
+        themeText.textContent = 'Dark Mode';
+    }
+    
+    sounds.click();
 }
 
 // Draw random tiles
