@@ -1,0 +1,54 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Play - Anagram Word Game</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body class="game-body">
+    <div class="game-container">
+        <header class="game-header">
+            <h1 class="game-logo">WordMaster</h1>
+            <button class="btn-secondary" onclick="window.location.href='/'">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 12h18M3 12l6-6M3 12l6 6"></path>
+                </svg>
+                Home
+            </button>
+        </header>
+
+        <div class="scoreboard" id="scoreboard"></div>
+        
+        <div class="message-box" id="messageBox">
+            <p id="message">Select a letter and place it on the board!</p>
+            <p id="definition" class="definition"></p>
+        </div>
+
+        <div class="board-container">
+            <div class="board" id="board"></div>
+        </div>
+
+        <div class="player-hand-section">
+            <h3 class="hand-title" id="handTitle">Your Letters</h3>
+            <div class="player-hand" id="playerHand"></div>
+        </div>
+
+        <div class="controls">
+            <button class="btn-secondary" onclick="window.location.reload()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2"></path>
+                </svg>
+                New Game
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const NUM_PLAYERS = {{ num_players }};
+        const CSRF_TOKEN = '{{ csrf_token }}';
+    </script>
+    <script src="{% static 'js/game.js' %}"></script>
+</body>
+</html>

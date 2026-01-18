@@ -1,0 +1,139 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anagram Word Game</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <div class="particles">
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+    </div>
+    
+    <div class="home-container">
+        <div class="home-card">
+            <div class="logo-container">
+                <div class="logo">
+                    <span class="logo-letter">W</span>
+                    <span class="logo-letter">O</span>
+                    <span class="logo-letter">R</span>
+                    <span class="logo-letter">D</span>
+                </div>
+                <div class="logo-subtitle">Master</div>
+            </div>
+            
+            <h1 class="home-title">Anagram Word Game</h1>
+            <p class="home-description">Challenge your friends in this exciting word-building adventure!</p>
+            
+            <div class="settings-section">
+                <label for="num-players" class="settings-label">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="9" cy="7" r="4"></circle>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                    </svg>
+                    Number of Players
+                </label>
+                <div class="player-selector">
+                    <button class="player-btn" data-players="2">2</button>
+                    <button class="player-btn" data-players="3">3</button>
+                    <button class="player-btn active" data-players="4">4</button>
+                    <button class="player-btn" data-players="5">5</button>
+                </div>
+            </div>
+            
+            <div class="features">
+                <div class="feature">
+                    <div class="feature-icon">🎯</div>
+                    <div class="feature-text">Score Points</div>
+                </div>
+                <div class="feature">
+                    <div class="feature-icon">⚡</div>
+                    <div class="feature-text">Quick Play</div>
+                </div>
+                <div class="feature">
+                    <div class="feature-icon">🏆</div>
+                    <div class="feature-text">Compete</div>
+                </div>
+            </div>
+            
+            <button class="start-btn" id="startGame">
+                <span>Start Playing</span>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M5 12h14M12 5l7 7-7 7"></path>
+                </svg>
+            </button>
+            
+            <div class="info-section">
+                <p class="info-text">
+                    <strong>How to Play:</strong> Take turns placing letters to form words. 
+                    Valid words score points automatically! Special tiles multiply your score.
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let selectedPlayers = 4;
+        
+        // Sound system
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        const audioContext = new AudioContext();
+        
+        function playTone(frequency, duration, type = 'sine') {
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.type = type;
+            oscillator.frequency.value = frequency;
+            
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + duration);
+        }
+        
+        function playClickSound() {
+            playTone(600, 0.1, 'sine');
+        }
+        
+        function playStartSound() {
+            const notes = [523.25, 659.25, 783.99, 1046.50];
+            notes.forEach((freq, i) => {
+                setTimeout(() => playTone(freq, 0.15, 'sine'), i * 100);
+            });
+        }
+        
+        document.querySelectorAll('.player-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                playClickSound();
+                document.querySelectorAll('.player-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                selectedPlayers = this.dataset.players;
+            });
+        });
+        
+        document.getElementById('startGame').addEventListener('click', function() {
+            playStartSound();
+            this.classList.add('loading');
+            setTimeout(() => {
+                window.location.href = `/game/?players=${selectedPlayers}`;
+            }, 600);
+        });
+    </script>
+</body>
+</html>
